@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Economia Circolare Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .game-container {
+            padding: 30px;
+        }
+
+        /* Circular Layout */
+        .circular-layout {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            margin: 40px auto;
+            border: 3px dashed #e5e7eb;
+            border-radius: 50%;
+            background: radial-gradient(circle, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        .center-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .center-score {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .center-label {
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .phase {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 3px solid #e5e7eb;
+            background: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .phase:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .phase.drop-zone {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .phase.completed {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .phase-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .phase-title {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .phase-status {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        /* Positioning phases around the circle */
+        .phase-design { top: 20px; left: 50%; transform: translateX(-50%); }
+        .phase-production { top: 120px; right: 40px; }
+        .phase-use { bottom: 120px; right: 40px; }
+        .phase-maintenance { bottom: 20px; left: 50%; transform: translateX(-50%); }
+        .phase-endlife { top: 120px; left: 40px; }
+
+        /* Product Cards */
+        .products-section {
+            margin: 40px 0;
+            text-align: center;
+        }
+
+        .products-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .products-grid {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .product-card {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-card.dragging {
+            opacity: 0.7;
+            transform: rotate(5deg);
+            cursor: grabbing;
+            z-index: 1000;
+        }
+
+        .product-card.completed {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .product-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #374151;
+            text-align: center;
+        }
+
+        .product-progress {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .product-progress.completed {
+            background: #10b981;
+        }
+
+        /* Choice Modal */
+        .choice-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .choice-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        .choice-modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        .modal-description {
+            color: #6b7280;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .choices-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .choice-option {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .choice-option:hover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .choice-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .choice-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+
+        .choice-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .choice-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Stats Panel */
+        .stats-panel {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            text-align: center;
+            margin: 20px 0;
+            color: #6b7280;
+        }
+
+        /* Final Results */
+        .results-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .results-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .results-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+
+        .results-modal.active .results-content {
+            transform: scale(1);
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .results-score {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .results-level {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .circular-layout {
+                width: 400px;
+                height: 400px;
+            }
+            
+            .phase {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .phase-icon {
+                font-size: 2rem;
+            }
+            
+            .phase-title {
+                font-size: 0.8rem;
+            }
+            
+            .center-hub {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .center-score {
+                font-size: 1.5rem;
+            }
+            
+            .product-card {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>♻️ Economia Circolare Game</h1>
+            <p>Trascina ogni prodotto attraverso le sue 5 fasi dell'economia circolare e fai la tua scelta green!</p>
+        </div>
+
+        <div class="game-container">
+            <!-- Products Section -->
+            <div class="products-section">
+                <div class="products-title">🎯 Scegli un prodotto e trascinalo nel ciclo</div>
+                <div class="products-grid" id="products-grid">
+                    <div class="product-card" draggable="true" data-product="smartphone">
+                        <div class="product-icon">📱</div>
+                        <div class="product-name">Smartphone</div>
+                        <div class="product-progress" id="progress-smartphone">0/5</div>
+                    </div>
+                    <div class="product-card" draggable="true" data-product="car">
+                        <div class="product-icon">🚗</div>
+                        <div class="product-name">Auto</div>
+                        <div class="product-progress" id="progress-car">0/5</div>
+                    </div>
+                    <div class="product-card" draggable="true" data-product="tshirt">
+                        <div class="product-icon">👕</div>
+                        <div class="product-name">T-shirt</div>
+                        <div class="product-progress" id="progress-tshirt">0/5</div>
+                    </div>
+                </div>
+                <div class="progress-indicator">
+                    Completa tutti e 3 i prodotti attraverso le 5 fasi per finire il gioco!
+                </div>
+            </div>
+
+            <!-- Circular Layout -->
+            <div class="circular-layout">
+                <div class="center-hub">
+                    <div class="center-score" id="total-score">0%</div>
+                    <div class="center-label">Circolarità</div>
+                </div>
+
+                <div class="phase phase-design" data-phase="design">
+                    <div class="phase-icon">🎨</div>
+                    <div class="phase-title">Progettazione</div>
+                    <div class="phase-status">Sostenibile</div>
+                </div>
+
+                <div class="phase phase-production" data-phase="production">
+                    <div class="phase-icon">🏭</div>
+                    <div class="phase-title">Produzione</div>
+                    <div class="phase-status">Responsabile</div>
+                </div>
+
+                <div class="phase phase-use" data-phase="use">
+                    <div class="phase-icon">👥</div>
+                    <div class="phase-title">Utilizzo</div>
+                    <div class="phase-status">Efficiente</div>
+                </div>
+
+                <div class="phase phase-maintenance" data-phase="maintenance">
+                    <div class="phase-icon">🔧</div>
+                    <div class="phase-title">Manutenzione</div>
+                    <div class="phase-status">Riparazione</div>
+                </div>
+
+                <div class="phase phase-endlife" data-phase="endlife">
+                    <div class="phase-icon">♻️</div>
+                    <div class="phase-title">Fine Vita</div>
+                    <div class="phase-status">Riciclo</div>
+                </div>
+            </div>
+
+            <!-- Stats Panel -->
+            <div class="stats-panel">
+                <div class="stat-card">
+                    <div class="stat-value" id="eco-score" style="color: #10b981;">0</div>
+                    <div class="stat-label">Punti Eco</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-decisions" style="color: #3b82f6;">0/15</div>
+                    <div class="stat-label">Decisioni Prese</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="products-completed" style="color: #8b5cf6;">0/3</div>
+                    <div class="stat-label">Prodotti Completati</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="waste-reduced" style="color: #f59e0b;">0%</div>
+                    <div class="stat-label">Rifiuti Ridotti</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Choice Modal -->
+    <div class="choice-modal" id="choice-modal">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">Scegli la strategia</div>
+            <div class="modal-description" id="modal-description">Come vuoi gestire questo prodotto in questa fase?</div>
+            <div class="choices-grid" id="choices-grid">
+                <!-- Choices will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="results-modal" id="results-modal">
+        <div class="results-content">
+            <div class="results-title">🏆 Missione Completata!</div>
+            <div class="results-score" id="final-score" style="color: #10b981;">85%</div>
+            <div class="results-level" id="final-level" style="color: #059669;">♻️ Eco Champion</div>
+            <div id="final-message" style="margin: 20px 0; color: #6b7280; line-height: 1.6;">
+                Congratulazioni! Hai creato un ciclo altamente sostenibile e ridotto significativamente l'impatto ambientale.
+            </div>
+            <button class="restart-btn" onclick="restartGame()">🔄 Riprova</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            ecoPoints: 0,
+            completedDecisions: 0,
+            productsCompleted: 0,
+            wasteReduced: 0,
+            productProgress: {
+                smartphone: 0,
+                car: 0,
+                tshirt: 0
+            },
+            decisions: {}
+        };
+
+        let currentProduct = null;
+        let currentPhase = null;
+
+        // Product-specific choices
+        const productChoices = {
+            smartphone: {
+                design: {
+                    title: "🎨 Progettazione Smartphone",
+                    description: "Come vuoi progettare il design del tuo smartphone?",
+                    choices: [
+                        { title: "Batteria sostituibile", description: "Design modulare con batteria rimovibile dall'utente", icon: "🔋", points: 15 },
+                        { title: "Batteria integrata", description: "Design ultra-sottile con batteria saldata internamente", icon: "⚡", points: 5 }
+                    ]
+                },
+                production: {
+                    title: "🏭 Produzione Smartphone", 
+                    description: "Quale materiale scegli per la scocca?",
+                    choices: [
+                        { title: "Alluminio riciclato", description: "100% riciclabile infinite volte, ma processo energivoro", icon: "🌿", points: 10 },
+                        { title: "Plastica bio-based", description: "Da scarti vegetali, leggera, ma riciclabile solo 2-3 volte", icon: "⚡", points: 12 }
+                    ]
+                },
+                use: {
+                    title: "👥 Utilizzo Smartphone",
+                    description: "Come gestisci il supporto software del dispositivo?",
+                    choices: [
+                        { title: "Supporto software esteso", description: "Aggiornamenti garantiti per 7 anni + riparazioni facili", icon: "📲", points: 15 },
+                        { title: "Prestazioni massime", description: "Chip più potenti ma supporto limitato a 3 anni", icon: "⚡", points: 8 }
+                    ]
+                },
+                maintenance: {
+                    title: "🔧 Manutenzione Smartphone",
+                    description: "Come gestisci riparazione e manutenzione?",
+                    choices: [
+                        { title: "Centri riparazione diffusi", description: "Pezzi di ricambio disponibili + riparazioni autorizzate", icon: "🛠️", points: 15 },
+                        { title: "Programmi sostituzione", description: "Incentivi per cambiare modello + trade-in vantaggioso", icon: "🆕", points: 5 }
+                    ]
+                },
+                endlife: {
+                    title: "♻️ Fine Vita Smartphone",
+                    description: "Cosa fai quando il telefono non funziona più?",
+                    choices: [
+                        { title: "Smontaggio componenti", description: "Recupero materiali preziosi e chip per riuso", icon: "♻️", points: 15 },
+                        { title: "Riciclo termico", description: "Incenerimento controllato per recupero energetico", icon: "🔥", points: 8 }
+                    ]
+                }
+            },
+            car: {
+                design: {
+                    title: "🎨 Progettazione Auto",
+                    description: "Come progetti la carrozzeria dell'auto?",
+                    choices: [
+                        { title: "Molte parti in plastica", description: "Leggera, economica, facilmente sostituibile e riciclabile", icon: "🔧", points: 10 },
+                        { title: "Molte parti in carbonio", description: "Ultra-resistente, prestazioni elevate, ma difficile da riciclare", icon: "⚡", points: 8 }
+                    ]
+                },
+                production: {
+                    title: "🏭 Produzione Auto",
+                    description: "Quale tipo di motorizzazione produci?",
+                    choices: [
+                        { title: "Elettrica con batterie", description: "Zero emissioni locali, ma batterie hanno impatto ambientale", icon: "🔋", points: 12 },
+                        { title: "Ibrida benzina-elettrico", description: "Compromesso tra prestazioni ed efficienza, tecnologia matura", icon: "⛽", points: 10 }
+                    ]
+                },
+                use: {
+                    title: "👥 Utilizzo Auto",
+                    description: "Come pensi debba essere utilizzata l'auto?",
+                    choices: [
+                        { title: "Sharing e noleggio", description: "Meno auto totali, più utilizzo per singola auto", icon: "🏠", points: 15 },
+                        { title: "Possesso individuale", description: "Auto personale, più comodità ma più veicoli circolanti", icon: "👤", points: 5 }
+                    ]
+                },
+                maintenance: {
+                    title: "🔧 Manutenzione Auto",
+                    description: "Come organizzi la manutenzione dell'auto?",
+                    choices: [
+                        { title: "Officine specializzate", description: "Tecnici formati, diagnosi precise, costi più alti", icon: "🛠️", points: 12 },
+                        { title: "Pezzi aftermarket universali", description: "Ricambi compatibili, più economici, qualità variabile", icon: "🔄", points: 8 }
+                    ]
+                },
+                endlife: {
+                    title: "♻️ Fine Vita Auto",
+                    description: "Cosa fai con l'auto a fine vita?",
+                    choices: [
+                        { title: "Smontaggio in rottamai", description: "Recupero metalli e parti riutilizzabili localmente", icon: "♻️", points: 12 },
+                        { title: "Export verso paesi emergenti", description: "Seconda vita dell'auto, ma trasporto e standard ambientali diversi", icon: "🌍", points: 8 }
+                    ]
+                }
+            },
+            tshirt: {
+                design: {
+                    title: "🎨 Progettazione T-shirt",
+                    description: "Quale tipo di cotone scegli per la t-shirt?",
+                    choices: [
+                        { title: "Cotone riciclato", description: "Economia circolare, qualità inferiore, processi chimici per il riciclo", icon: "♻️", points: 12 },
+                        { title: "Cotone biologico", description: "Niente pesticidi, ma serve terreno nuovo e più acqua", icon: "🌱", points: 12 }
+                    ]
+                },
+                production: {
+                    title: "🏭 Produzione T-shirt",
+                    description: "Dove fai produrre la t-shirt?",
+                    choices: [
+                        { title: "Produzione locale", description: "Km zero, controllo qualità, ma costi più alti", icon: "🌍", points: 10 },
+                        { title: "Produzione in Asia", description: "Economie di scala, costi bassi, ma trasporto e standard diversi", icon: "⚡", points: 6 }
+                    ]
+                },
+                use: {
+                    title: "👥 Utilizzo T-shirt",
+                    description: "Come posizioni la t-shirt sul mercato?",
+                    choices: [
+                        { title: "Fast fashion stagionale", description: "Tendenze rapide, prezzi bassi, ricambio frequente", icon: "👕", points: 2 },
+                        { title: "Abbigliamento duraturo", description: "Qualità alta, design senza tempo, dura molti anni", icon: "⏰", points: 15 }
+                    ]
+                },
+                maintenance: {
+                    title: "🔧 Manutenzione T-shirt",
+                    description: "Come gestisci la cura della t-shirt?",
+                    choices: [
+                        { title: "Riparazione e rammendo", description: "Servizi di riparazione, patch creative, allungamento vita", icon: "🧵", points: 15 },
+                        { title: "Sostituzione quando rotta", description: "Più pratico comprare nuova quando si rovina", icon: "🔄", points: 3 }
+                    ]
+                },
+                endlife: {
+                    title: "♻️ Fine Vita T-shirt",
+                    description: "Cosa fai quando la t-shirt è troppo rovinata?",
+                    choices: [
+                        { title: "Riciclo in nuove fibre", description: "Tecnologie per trasformare in nuovi tessuti", icon: "♻️", points: 12 },
+                        { title: "Riuso come stracci", description: "Seconda vita per pulizie domestiche", icon: "🧽", points: 8 }
+                    ]
+                }
+            }
+        };
+
+        // Drag and Drop Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDragAndDrop();
+            updateStats();
+        });
+
+        function initializeDragAndDrop() {
+            const products = document.querySelectorAll('.product-card');
+            const phases = document.querySelectorAll('.phase');
+
+            products.forEach(product => {
+                product.addEventListener('dragstart', handleDragStart);
+                product.addEventListener('dragend', handleDragEnd);
+            });
+
+            phases.forEach(phase => {
+                phase.addEventListener('dragover', handleDragOver);
+                phase.addEventListener('drop', handleDrop);
+                phase.addEventListener('dragenter', handleDragEnter);
+                phase.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            currentProduct = e.target.dataset.product;
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.target.classList.add('drop-zone');
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drop-zone');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drop-zone');
+            
+            currentPhase = e.target.dataset.phase;
+            if (currentProduct && currentPhase) {
+                // Check if this combination was already completed
+                const decisionKey = `${currentProduct}-${currentPhase}`;
+                if (!gameState.decisions[decisionKey]) {
+                    showChoiceModal();
+                }
+            }
+        }
+
+        function showChoiceModal() {
+            const modal = document.getElementById('choice-modal');
+            const title = document.getElementById('modal-title');
+            const description = document.getElementById('modal-description');
+            const choicesGrid = document.getElementById('choices-grid');
+
+            const phaseData = productChoices[currentProduct][currentPhase];
+            title.textContent = phaseData.title;
+            description.textContent = phaseData.description;
+
+            choicesGrid.innerHTML = '';
+            phaseData.choices.forEach((choice, index) => {
+                const choiceElement = document.createElement('div');
+                choiceElement.className = 'choice-option';
+                choiceElement.onclick = () => makeChoice(index);
+
+                choiceElement.innerHTML = `
+                    <div class="choice-header">
+                        <span class="choice-icon">${choice.icon}</span>
+                        <span class="choice-title">${choice.title}</span>
+                    </div>
+                    <div class="choice-description">${choice.description}</div>
+                `;
+
+                choicesGrid.appendChild(choiceElement);
+            });
+
+            modal.classList.add('active');
+        }
+
+        function makeChoice(choiceIndex) {
+            const phaseData = productChoices[currentProduct][currentPhase];
+            const choice = phaseData.choices[choiceIndex];
+
+            // Store decision
+            const decisionKey = `${currentProduct}-${currentPhase}`;
+            gameState.decisions[decisionKey] = choice;
+
+            // Update game state
+            gameState.ecoPoints += choice.points;
+            gameState.completedDecisions++;
+            gameState.productProgress[currentProduct]++;
+
+            // Show feedback modal
+            showFeedbackModal(choice);
+
+            // Update product progress display
+            updateProductProgress(currentProduct);
+
+            // Close choice modal
+            document.getElementById('choice-modal').classList.remove('active');
+
+            // Update stats
+            updateStats();
+
+            // Check if product completed (5 phases)
+            if (gameState.productProgress[currentProduct] === 5) {
+                gameState.productsCompleted++;
+                markProductCompleted(currentProduct);
+            }
+
+            // Check if game completed (all 3 products with 5 phases each = 15 decisions)
+            if (gameState.completedDecisions >= 15) {
+                setTimeout(() => showResults(), 2000);
+            }
+
+            // Reset current selections
+            currentProduct = null;
+            currentPhase = null;
+        }
+
+        function updateProductProgress(product) {
+            const progressElement = document.getElementById(`progress-${product}`);
+            const progress = gameState.productProgress[product];
+            progressElement.textContent = `${progress}/5`;
+            
+            if (progress === 5) {
+                progressElement.classList.add('completed');
+            }
+        }
+
+        function markProductCompleted(product) {
+            const productCard = document.querySelector(`[data-product="${product}"]`);
+            productCard.classList.add('completed');
+        }
+
+        function showFeedbackModal(choice) {
+            // Create feedback modal if it doesn't exist
+            let feedbackModal = document.getElementById('feedback-modal');
+            if (!feedbackModal) {
+                feedbackModal = document.createElement('div');
+                feedbackModal.id = 'feedback-modal';
+                feedbackModal.className = 'choice-modal';
+                feedbackModal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-title" id="feedback-title">Ottima scelta!</div>
+                        <div class="modal-description" id="feedback-description"></div>
+                        <div style="margin: 20px 0; padding: 15px; border-radius: 10px;" id="feedback-points"></div>
+                        <div style="margin: 20px 0; color: #6b7280; line-height: 1.6;" id="feedback-education"></div>
+                        <button style="background: #3b82f6; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-weight: 600; cursor: pointer;" onclick="closeFeedbackModal()">Continua</button>
+                    </div>
+                `;
+                document.body.appendChild(feedbackModal);
+            }
+
+            // Set feedback content
+            const title = document.getElementById('feedback-title');
+            const description = document.getElementById('feedback-description');
+            const pointsDiv = document.getElementById('feedback-points');
+            const educationDiv = document.getElementById('feedback-education');
+
+            title.textContent = `Hai scelto: ${choice.title}`;
+            description.textContent = choice.description;
+
+            // Points feedback with color
+            if (choice.points >= 12) {
+                pointsDiv.style.background = '#ecfdf5';
+                pointsDiv.style.color = '#065f46';
+                pointsDiv.innerHTML = `🎉 +${choice.points} punti eco! Scelta molto sostenibile!`;
+            } else if (choice.points >= 8) {
+                pointsDiv.style.background = '#fffbeb';
+                pointsDiv.style.color = '#92400e';
+                pointsDiv.innerHTML = `👍 +${choice.points} punti eco. Buon compromesso!`;
+            } else {
+                pointsDiv.style.background = '#fef2f2';
+                pointsDiv.style.color = '#dc2626';
+                pointsDiv.innerHTML = `😬 +${choice.points} punti eco. Scelta poco sostenibile...`;
+            }
+
+            // Educational feedback based on points
+            const educationalMessages = {
+                high: [
+                    "Perfetto! Le scelte sostenibili creano valore a lungo termine per ambiente e business.",
+                    "Ottimo! L'economia circolare riduce sprechi e genera nuove opportunità.",
+                    "Eccellente! Stai pensando al futuro del pianeta e delle prossime generazioni."
+                ],
+                medium: [
+                    "Buon equilibrio! Hai trovato un compromesso tra sostenibilità e praticità.",
+                    "Discreto! L'economia circolare offre ancora maggiori opportunità di ottimizzazione.",
+                    "Va bene! Ogni passo verso la sostenibilità conta per il cambiamento."
+                ],
+                low: [
+                    "Attenzione! L'approccio lineare 'prendi-produci-getta' non è più sostenibile.",
+                    "Rifletti: i costi nascosti dell'inquinamento ricadono sulle future generazioni.",
+                    "Considera: le aziende innovative stanno già investendo in economia circolare."
+                ]
+            };
+
+            let messageType;
+            if (choice.points >= 12) messageType = 'high';
+            else if (choice.points >= 8) messageType = 'medium';
+            else messageType = 'low';
+
+            const messages = educationalMessages[messageType];
+            educationDiv.textContent = messages[Math.floor(Math.random() * messages.length)];
+
+            feedbackModal.classList.add('active');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedback-modal').classList.remove('active');
+        }
+
+        function updateStats() {
+            document.getElementById('eco-score').textContent = Math.max(0, gameState.ecoPoints);
+            document.getElementById('completed-decisions').textContent = `${gameState.completedDecisions}/15`;
+            document.getElementById('products-completed').textContent = `${gameState.productsCompleted}/3`;
+
+            // Calculate waste reduction based on eco points (max possible: 15 decisions × 15 points = 225)
+            gameState.wasteReduced = Math.max(0, Math.min(100, (gameState.ecoPoints / 225) * 100));
+            document.getElementById('waste-reduced').textContent = `${Math.round(gameState.wasteReduced)}%`;
+
+            // Update central score (circularità percentage)
+            const circularityScore = Math.max(0, Math.min(100, (gameState.ecoPoints / 225) * 100));
+            document.getElementById('total-score').textContent = `${Math.round(circularityScore)}%`;
+
+            // Update colors based on performance
+            const ecoElement = document.getElementById('eco-score');
+            if (gameState.ecoPoints >= 150) ecoElement.style.color = '#10b981';
+            else if (gameState.ecoPoints >= 100) ecoElement.style.color = '#f59e0b';
+            else ecoElement.style.color = '#ef4444';
+        }
+
+        function showResults() {
+            const modal = document.getElementById('results-modal');
+            const circularityScore = Math.max(0, Math.min(100, (gameState.ecoPoints / 225) * 100));
+            
+            let level, levelColor, message;
+            
+            if (circularityScore >= 90) {
+                level = "🌟 Circular Master";
+                levelColor = "#10b981";
+                message = "Incredibile! Sei un vero esperto di economia circolare. Le tue scelte dimostrano una profonda comprensione della sostenibilità.";
+            } else if (circularityScore >= 75) {
+                level = "♻️ Eco Champion";
+                levelColor = "#059669";
+                message = "Ottimo lavoro! Hai fatto scelte prevalentemente sostenibili e compreso i principi dell'economia circolare.";
+            } else if (circularityScore >= 60) {
+                level = "🌱 Green Pioneer";
+                levelColor = "#0d9488";
+                message = "Buon inizio! Stai imparando a bilanciare sostenibilità e praticità. Continua a esplorare soluzioni circolari.";
+            } else if (circularityScore >= 40) {
+                level = "😅 Eco Learner";
+                levelColor = "#f59e0b";
+                message = "Stai imparando! L'economia circolare richiede scelte più consapevoli. Riprova per migliorare il tuo approccio.";
+            } else {
+                level = "😤 Linear Thinker";
+                levelColor = "#ef4444";
+                message = "L'approccio è ancora troppo lineare. Prova a pensare in modo più circolare: riduci, riusa, ricicla!";
+            }
+            
+            document.getElementById('final-score').textContent = `${Math.round(circularityScore)}%`;
+            document.getElementById('final-score').style.color = levelColor;
+            document.getElementById('final-level').textContent = level;
+            document.getElementById('final-level').style.color = levelColor;
+            document.getElementById('final-message').textContent = message;
+            
+            modal.classList.add('active');
+        }
+
+        function restartGame() {
+            // Reset game state
+            gameState = {
+                ecoPoints: 0,
+                completedDecisions: 0,
+                productsCompleted: 0,
+                wasteReduced: 0,
+                productProgress: {
+                    smartphone: 0,
+                    car: 0,
+                    tshirt: 0
+                },
+                decisions: {}
+            };
+
+            // Reset UI
+            const phases = document.querySelectorAll('.phase');
+            phases.forEach(phase => {
+                phase.classList.remove('completed', 'drop-zone');
+            });
+
+            // Reset products
+            const products = document.querySelectorAll('.product-card');
+            products.forEach(product => {
+                product.classList.remove('dragging', 'completed');
+            });
+
+            // Reset progress indicators
+            document.getElementById('progress-smartphone').textContent = '0/5';
+            document.getElementById('progress-car').textContent = '0/5';
+            document.getElementById('progress-tshirt').textContent = '0/5';
+            
+            const progressElements = document.querySelectorAll('.product-progress');
+            progressElements.forEach(progress => {
+                progress.classList.remove('completed');
+            });
+
+            // Close modal
+            document.getElementById('results-modal').classList.remove('active');
+
+            // Remove feedback modal if exists
+            const feedbackModal = document.getElementById('feedback-modal');
+            if (feedbackModal) {
+                feedbackModal.remove();
+            }
+
+            // Update stats
+            updateStats();
+
+            // Reset selections
+            currentProduct = null;
+            currentPhase = null;
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('choice-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        document.getElementById('results-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
